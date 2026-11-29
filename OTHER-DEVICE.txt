@@ -1,39 +1,13 @@
-OTHER DEVICE — REGISTRAR (roles reversed)
-========================================
+﻿OTHER DEVICE = REGISTRAR (ClientPC.exe)
+======================================
+SQL + fill-up stay on the OTHER machine (Wi-Fi 192.168.100.197).
 
-THIS fill-up PC (SQL host for now):
-  Ethernet IP : 192.168.1.2
-  SQL         : 192.168.1.2\SQLEXPRESS
-  DB          : StudentInformationSystem
-  SQL login   : sis_user / Sis@12345
-  App         : ServerPC.exe (fill-up form only)
-
-OTHER device (you):
-  App         : ClientPC.exe (registrar only)
-
-1. Set Ethernet IP on THIS (registrar) PC, example:
-   IP:      192.168.1.3
-   Subnet:  255.255.255.0
-   Gateway: (blank)
-
-2. Plug LAN / crossover cable to fill-up PC.
-
-3. CMD:
-   ping 192.168.1.2
-   (must reply)
-
-4. Open: ClientPC\bin\Debug\lan_ip.txt
-   Put:  192.168.1.2
-
-5. Run:
-   ClientPC\bin\Debug\ClientPC.exe
-   (or Desktop\Registrar-Ready\RUN-REGISTRAR.bat)
-
-6. Login:
-   Username: registrar
-   Password: admin
-
-7. On fill-up PC submit a student → appears here (~1.5s).
-
-
-Easiest path: copy whole Desktop\Registrar-Ready folder via USB.
+On THIS registrar PC:
+1) Same Wi-Fi (192.168.100.x)
+2) git pull   OR copy Registrar-Ready from USB
+3) ClientPC\bin\Debug\lan_ip.txt = 192.168.100.197
+   (or run USE-WIFI.bat inside Registrar-Ready)
+4) ping 192.168.100.197 → Reply
+5) TEST-LAN.bat → TCP 1433 OK
+6) RUN-REGISTRAR.bat → login registrar / admin
+   Connected to 192.168.100.197,1433

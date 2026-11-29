@@ -1,0 +1,7 @@
+﻿THIS PC = FILL-UP ONLY (+ SQL host)
+Wi-Fi: 192.168.100.197
+SQL: .\SQLEXPRESS TCP 1433 — sis_user / Sis@12345 — DB StudentInformationSystem
+Fill-up lan_ip.txt: 127.0.0.1 (local write)
+Run: Desktop\RUN-FILLUP.bat  OR  ServerPC\bin\Debug\ServerPC.exe
+Other/registrar: copy Desktop\Registrar-Ready → USE-WIFI.bat → TEST-LAN.bat → RUN-REGISTRAR.bat
+Registrar lan_ip must be 192.168.100.197 (NOT 127.0.0.1)
