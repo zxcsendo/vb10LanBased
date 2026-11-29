@@ -1,0 +1,32 @@
+KABILANG DEVICE — FILL-UP TEST
+================================
+
+1. git pull (or clone) https://github.com/zxcsendo/vb10LanBased.git
+
+2. SET IP (ADMIN PC Ethernet IP):
+   Open:  ServerPC\bin\Debug\lan_ip.txt
+   Put:   192.168.1.2
+   (change only if admin Ethernet IP is different)
+
+3. On this fill-up PC, set your OWN Ethernet IP, example:
+   IP:      192.168.1.3
+   Subnet:  255.255.255.0
+   Gateway: (blank)
+
+4. Plug LAN / crossover cable to ADMIN PC.
+
+5. CMD test:
+   ping 192.168.1.2
+   (must reply)
+
+6. Run:
+   ServerPC\bin\Debug\ServerPC.exe
+
+7. Fill form -> Submit
+   Data goes to ADMIN SQL and shows on ClientPC Registrar.
+
+
+ADMIN PC (this machine) must be running:
+- SQL Server (SQLEXPRESS)
+- ClientPC\bin\Debug\ClientPC.exe
+  login: registrar / admin

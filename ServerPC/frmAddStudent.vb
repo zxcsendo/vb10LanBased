@@ -31,6 +31,7 @@ Public Class frmAddStudent
 
     Private Sub OnFormLoad(sender As Object, e As EventArgs)
         WebUi.EnableModernBrowser("ServerPC.exe")
+        Me.Text = "Datamex · Student Registration  →  " & Connection.GetServerName()
         web.DocumentText = WebUi.StudentPageHtml()
     End Sub
 End Class

@@ -8,3 +8,4 @@ C:\Users\xtian\vb10LanBased\ServerPC\obj\x86\Debug\ServerPC.vbproj.CoreCompileIn
 C:\Users\xtian\vb10LanBased\ServerPC\obj\x86\Debug\ServerPC.exe
 C:\Users\xtian\vb10LanBased\ServerPC\obj\x86\Debug\ServerPC.xml
 C:\Users\xtian\vb10LanBased\ServerPC\obj\x86\Debug\ServerPC.pdb
+C:\Users\xtian\vb10LanBased\ServerPC\bin\Debug\lan_ip.txt
