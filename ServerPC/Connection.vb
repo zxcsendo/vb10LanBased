@@ -47,7 +47,12 @@ Module Connection
     End Function
 
     Public Function GetServerName() As String
-        Return GetAdminIp() & "\SQLEXPRESS"
+        Dim host As String = GetAdminIp()
+        ' Local shorthand when fill-up runs on the same PC as SQL
+        If host = "." OrElse host.Equals("localhost", StringComparison.OrdinalIgnoreCase) OrElse host = "127.0.0.1" Then
+            Return ".\SQLEXPRESS"
+        End If
+        Return host & "\SQLEXPRESS"
     End Function
 
     Public Function GetConnectionString() As String

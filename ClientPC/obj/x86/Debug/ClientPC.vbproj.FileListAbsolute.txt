@@ -9,3 +9,13 @@ C:\Users\xtian\vb10LanBased\ClientPC\obj\x86\Debug\ClientPC.vbproj.CoreCompileIn
 C:\Users\xtian\vb10LanBased\ClientPC\obj\x86\Debug\ClientPC.exe
 C:\Users\xtian\vb10LanBased\ClientPC\obj\x86\Debug\ClientPC.xml
 C:\Users\xtian\vb10LanBased\ClientPC\obj\x86\Debug\ClientPC.pdb
+C:\Users\Administrator\Projects\vb10LanBased\ClientPC\bin\Debug\ClientPC.exe
+C:\Users\Administrator\Projects\vb10LanBased\ClientPC\bin\Debug\ClientPC.pdb
+C:\Users\Administrator\Projects\vb10LanBased\ClientPC\bin\Debug\ClientPC.xml
+C:\Users\Administrator\Projects\vb10LanBased\ClientPC\obj\x86\Debug\ClientPC.vbprojResolveAssemblyReference.cache
+C:\Users\Administrator\Projects\vb10LanBased\ClientPC\obj\x86\Debug\ClientPC.frmRegistrar.resources
+C:\Users\Administrator\Projects\vb10LanBased\ClientPC\obj\x86\Debug\ClientPC.Resources.resources
+C:\Users\Administrator\Projects\vb10LanBased\ClientPC\obj\x86\Debug\ClientPC.vbproj.GenerateResource.Cache
+C:\Users\Administrator\Projects\vb10LanBased\ClientPC\obj\x86\Debug\ClientPC.exe
+C:\Users\Administrator\Projects\vb10LanBased\ClientPC\obj\x86\Debug\ClientPC.xml
+C:\Users\Administrator\Projects\vb10LanBased\ClientPC\obj\x86\Debug\ClientPC.pdb
