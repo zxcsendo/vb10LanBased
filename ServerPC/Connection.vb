@@ -2,17 +2,17 @@ Imports System.Data.SqlClient
 
 Module Connection
     ' ============================================================
-    ' LAN SETUP:
-    '  - SERVER PC: keep Data Source as .\SQLEXPRESS (or your instance)
-    '  - CLIENT PC: change SERVER_IP to the server static IP, e.g.
-    '      "Data Source=192.168.1.10\SQLEXPRESS;..."
-    '  - Use SQL Auth on LAN if Windows Auth fails across machines
+    ' FILL-UP PC (this project / ServerPC.exe):
+    '  Point SERVER_NAME to the ADMIN / REGISTRAR PC IP, e.g.
+    '    "192.168.1.1\SQLEXPRESS"
+    '  Use SQL Auth for crossover / LAN.
     ' ============================================================
 
-    Public Const SERVER_NAME As String = ".\SQLEXPRESS"
+    ' ADMIN PC Ethernet IP on this LAN (update if IP changes)
+    Public Const SERVER_NAME As String = "192.168.1.2\SQLEXPRESS"
     Public Const DATABASE_NAME As String = "StudentInformationSystem"
 
-    Public Const USE_SQL_AUTH As Boolean = False
+    Public Const USE_SQL_AUTH As Boolean = True
     Public Const SQL_USER As String = "sis_user"
     Public Const SQL_PASS As String = "Sis@12345"
 

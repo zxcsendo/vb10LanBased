@@ -12,8 +12,8 @@ Module Connection
     Public Const SERVER_NAME As String = ".\SQLEXPRESS"
     Public Const DATABASE_NAME As String = "StudentInformationSystem"
 
-    ' Set USE_SQL_AUTH = True for crossover / LAN with SQL login
-    Public Const USE_SQL_AUTH As Boolean = False
+    ' ADMIN / REGISTRAR PC: local SQL. Prefer SQL Auth so LAN clients can share the same login.
+    Public Const USE_SQL_AUTH As Boolean = True
     Public Const SQL_USER As String = "sis_user"
     Public Const SQL_PASS As String = "Sis@12345"
 

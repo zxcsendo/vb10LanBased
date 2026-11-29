@@ -1,5 +1,5 @@
 Microsoft Visual Studio Solution File, Format Version 11.00
-# Visual Studio 2010
+# Visual Web Developer Express 2010
 Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "ClientPC", "ClientPC\ClientPC.vbproj", "{A1B2C3D4-E5F6-7890-ABCD-111111111111}"
 EndProject
 Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "ServerPC", "ServerPC\ServerPC.vbproj", "{A1B2C3D4-E5F6-7890-ABCD-222222222222}"

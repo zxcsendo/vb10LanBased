@@ -59,8 +59,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Connection.vb" />
-    <Compile Include="Theme.vb" />
-    <Compile Include="frmDisplayStudents.vb">
+    <Compile Include="WebUi.vb" />
+    <Compile Include="frmAddStudent.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="My Project\AssemblyInfo.vb" />

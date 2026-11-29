@@ -4,21 +4,21 @@ Datamex College of Saint Adeline
 
 GOAL:
 Two computers connected by crossover cable (or LAN).
-One PC is SERVER (SQL + Registrar).
-One PC is CLIENT (Student registration form).
-Both use the SAME database on the SERVER.
+One PC is ADMIN / REGISTRAR (SQL + Registrar desk).
+One PC is FILL-UP (Student registration form).
+Both use the SAME database on the ADMIN PC.
 
 
 DEVICES
 -------
-PC A = SERVER
+PC A = ADMIN / REGISTRAR (this device)
   - Has SQL Server (SQLEXPRESS)
-  - Runs Registrar app
+  - Runs ClientPC.exe (Registrar login + records)
   - Hosts database: StudentInformationSystem
 
-PC B = CLIENT
-  - Runs Student registration form
-  - Connects to SERVER database over LAN
+PC B = FILL-UP
+  - Runs ServerPC.exe (Student registration form only)
+  - Saves data to ADMIN database over LAN
 
 
 STEP 1: CONNECT HARDWARE
@@ -29,24 +29,24 @@ STEP 1: CONNECT HARDWARE
 
 STEP 2: SET STATIC IP
 ---------------------
-SERVER (PC A):
-  IP Address : 192.168.1.1
-  Subnet     : 255.255.255.0
-  Gateway    : (leave blank / same network)
-
-CLIENT (PC B):
+ADMIN (PC A) — current desktop Ethernet:
   IP Address : 192.168.1.2
   Subnet     : 255.255.255.0
   Gateway    : (leave blank / same network)
 
-TEST connectivity on CLIENT (CMD):
-  ping 192.168.1.1
+FILL-UP (PC B):
+  IP Address : 192.168.1.3   (or any free .x on same subnet)
+  Subnet     : 255.255.255.0
+  Gateway    : (leave blank / same network)
+
+TEST connectivity on FILL-UP (CMD):
+  ping 192.168.1.2
 
 Must get replies. If not, fix IP/cable first.
 
 
-STEP 3: CONFIGURE SQL SERVER (SERVER PC ONLY)
----------------------------------------------
+STEP 3: CONFIGURE SQL SERVER (ADMIN PC ONLY)
+--------------------------------------------
 1. Open SQL Server Configuration Manager.
 2. Protocols for SQLEXPRESS -> Enable TCP/IP.
 3. TCP/IP Properties -> IP Addresses -> IPAll
@@ -68,73 +68,68 @@ STEP 3: CONFIGURE SQL SERVER (SERVER PC ONLY)
 
 STEP 4: EDIT Connection.vb
 --------------------------
-File locations:
-  ClientPC\Connection.vb
-  ServerPC\Connection.vb
-  (or the Connection.vb used by the app you run)
-
-SERVER PC Connection.vb:
+ADMIN PC  -> ClientPC\Connection.vb
   SERVER_NAME  = ".\SQLEXPRESS"
   USE_SQL_AUTH = True
   SQL_USER     = "sis_user"
   SQL_PASS     = "Sis@12345"
 
-CLIENT PC Connection.vb:
-  SERVER_NAME  = "192.168.1.1\SQLEXPRESS"
+FILL-UP PC -> ServerPC\Connection.vb
+  SERVER_NAME  = "192.168.1.2\SQLEXPRESS"
   USE_SQL_AUTH = True
   SQL_USER     = "sis_user"
   SQL_PASS     = "Sis@12345"
 
 NOTES:
-- Change 192.168.1.1 if your server IP is different.
-- Rebuild/run the project after editing Connection.vb.
+- Change 192.168.1.2 if your admin IP is different.
+- Rebuild/run after editing Connection.vb.
 
 
 STEP 5: RUN THE APPS
 --------------------
-SERVER PC:
-  - Run Registrar (ClientPC.exe / Registrar side)
+ADMIN PC:
+  - Run ClientPC.exe (Registrar only)
   - Login:
       Username: registrar
       Password: admin
 
-CLIENT PC:
-  - Run Student registration form
+FILL-UP PC:
+  - Run ServerPC.exe (Student registration form only)
   - Fill student details and Submit
 
 
 STEP 6: TEST DATA FLOW
 ----------------------
-1. On CLIENT: register a student and submit.
-2. On SERVER: open Records.
-3. New student should appear (realtime / refresh not needed).
+1. On FILL-UP: register a student and submit.
+2. On ADMIN: open Records (auto-refreshes about every 1.5s).
+3. New student should appear.
 4. Click View all to see full details popup.
 
 
 HOW IT WORKS (SIMPLE)
 ---------------------
-Student Form (Client)
+Student Form (FILL-UP / ServerPC.exe)
         |
         |  saves over LAN (TCP 1433)
         v
-SQL Server Database on SERVER
+SQL Server Database on ADMIN
   (StudentInformationSystem.Students)
         |
         |  reads same data
         v
-Registrar Desk (Server)
+Registrar Desk (ADMIN / ClientPC.exe)
 
 
 CHECKLIST IF NOT WORKING
 ------------------------
 [ ] Cable plugged properly (crossover/LAN)
-[ ] ping 192.168.1.1 works from client
+[ ] ping 192.168.1.2 works from fill-up PC
 [ ] TCP/IP enabled, port 1433
 [ ] SQL Browser running
 [ ] Firewall allows 1433
 [ ] Database created (CreateDatabase.sql)
-[ ] SQL login works in SSMS from client machine
-[ ] CLIENT Connection.vb uses SERVER IP
+[ ] SQL login works in SSMS from fill-up machine
+[ ] ServerPC Connection.vb uses ADMIN IP
 [ ] USE_SQL_AUTH = True on both for LAN
 [ ] Same database name: StudentInformationSystem
 
@@ -143,7 +138,7 @@ QUICK SUMMARY
 -------------
 1. Connect cable
 2. Set static IPs
-3. Prepare SQL Server on SERVER
-4. Point CLIENT Connection.vb to SERVER IP
-5. Run Registrar on SERVER, Student form on CLIENT
-6. Submit on client -> appears on registrar
+3. Prepare SQL Server on ADMIN
+4. Point FILL-UP Connection.vb to ADMIN IP
+5. Run ClientPC.exe on ADMIN, ServerPC.exe on FILL-UP
+6. Submit on fill-up -> appears on registrar

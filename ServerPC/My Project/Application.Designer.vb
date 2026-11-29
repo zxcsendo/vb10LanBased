@@ -14,7 +14,8 @@ Namespace My
 
         <Global.System.Diagnostics.DebuggerStepThroughAttribute()> _
         Protected Overrides Sub OnCreateMainForm()
-            Me.MainForm = Global.ServerPC.frmDisplayStudents
+            ' FILL-UP PC — student registration form; data is saved to the ADMIN PC SQL over LAN.
+            Me.MainForm = Global.ServerPC.frmAddStudent
         End Sub
     End Class
 End Namespace

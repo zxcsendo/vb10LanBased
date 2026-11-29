@@ -7,11 +7,11 @@ Public Class frmAddStudent
     Private web As WebBrowser
 
     Public Sub New()
-        Me.Text = "Datamex College of Saint Adeline · Student"
+        Me.Text = "Datamex College of Saint Adeline · Student Registration"
         Me.FormBorderStyle = FormBorderStyle.FixedSingle
         Me.MaximizeBox = False
         Me.MinimizeBox = True
-        Me.StartPosition = FormStartPosition.Manual
+        Me.StartPosition = FormStartPosition.CenterScreen
         Me.ClientSize = New Size(920, 700)
         Me.MaximumSize = Me.Size
         Me.MinimumSize = Me.Size
@@ -30,7 +30,7 @@ Public Class frmAddStudent
     End Sub
 
     Private Sub OnFormLoad(sender As Object, e As EventArgs)
-        WebUi.EnableModernBrowser("ClientPC.exe")
+        WebUi.EnableModernBrowser("ServerPC.exe")
         web.DocumentText = WebUi.StudentPageHtml()
     End Sub
 End Class
