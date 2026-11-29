@@ -6,6 +6,8 @@ ClientPC
 </name>
 </assembly>
 <members>
-
+<member name="M:ClientPC.Connection.ProbeDatabase">
+	<summary>Returns "OK|rowCount" or "ERR|message".</summary>
+</member>
 </members>
 </doc>

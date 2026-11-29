@@ -143,6 +143,8 @@ Module WebUi
         sb.Append("<div class='bg'></div><div class='stage'><div class='login-wrap'><div class='login-cell'>")
         sb.Append("<div class='login-card'><h1>Registrar Login</h1>")
         sb.Append("<div class='school'>").Append(Esc(SCHOOL_NAME)).Append("</div>")
+        sb.Append("<div id='sqlTarget' style='font-size:11px;color:#6e6e76;margin:8px 0 4px;line-height:1.4;'>SQL: …</div>")
+        sb.Append("<div id='sqlStatus' style='font-size:11px;margin-bottom:10px;line-height:1.4;'>Checking SQL…</div>")
         sb.Append("<form onsubmit='return doLogin();'>")
         sb.Append("<label>Username</label><input id='user' autocomplete='off'/>")
         sb.Append("<label>Password</label><div class='pass-wrap'><input id='pass' type='password'/>")
@@ -156,15 +158,23 @@ Module WebUi
         sb.Append("</button></div>")
         sb.Append("<div class='login-err' id='err'></div>")
         sb.Append("<div style='margin-top:16px;'><button type='submit' class='btn btn-primary' style='width:100%;'>Sign in</button></div>")
+        sb.Append("<div style='margin-top:10px;'><button type='button' class='btn btn-ghost' style='width:100%;margin:0;' onclick='checkSql()'>Test SQL connection</button></div>")
         sb.Append("</form></div></div></div></div>")
         sb.Append("<script>")
         sb.Append("function togglePass(){var p=document.getElementById('pass');var o=document.getElementById('eyeOpen');var f=document.getElementById('eyeOff');")
         sb.Append("if(p.type==='password'){p.type='text';o.style.display='none';f.style.display='inline-block';}")
         sb.Append("else{p.type='password';o.style.display='inline-block';f.style.display='none';}}")
-
+        sb.Append("function paintSql(r){var st=document.getElementById('sqlStatus');var tg=document.getElementById('sqlTarget');")
+        sb.Append("var p=(r||'').split('|');var kind=p[0]||'';var msg=p[1]||'';var target=p[2]||'';")
+        sb.Append("if(tg){tg.innerText='SQL target: '+(target||'');}")
+        sb.Append("if(!st)return; if(kind==='OK'){st.style.color='#167846';st.innerText='Connected — '+msg+' student row(s).';}")
+        sb.Append("else{st.style.color='#800020';st.innerText='NOT connected: '+msg;}}")
+        sb.Append("function checkSql(){try{paintSql(window.external.SqlStatus());}catch(e){paintSql('ERR|'+e.message+'|');}}")
         sb.Append("function doLogin(){var u=document.getElementById('user').value.replace(/^\s+|\s+$/g,'');var p=document.getElementById('pass').value;")
         sb.Append("if(!u||!p){document.getElementById('err').innerText='Username and password are required.';return false;}")
-        sb.Append("try{var r=window.external.Login(u,p);if(r!=='OK'){document.getElementById('err').innerText=r;} }catch(e){document.getElementById('err').innerText=e.message;}return false;}")
+        sb.Append("try{var r=window.external.Login(u,p);if(r!=='OK'){document.getElementById('err').innerText=r;checkSql();} }catch(e){document.getElementById('err').innerText=e.message;}return false;}")
+        sb.Append("try{var t=window.external.SqlTarget();document.getElementById('sqlTarget').innerText='SQL target: '+t;}catch(e){}")
+        sb.Append("setTimeout(checkSql,200);")
         sb.Append("</script></body></html>")
         Return sb.ToString()
     End Function
@@ -255,6 +265,14 @@ Public Class RegistrarPageHost
 
     Public Function Login(username As String, password As String) As String
         Return _form.TryLogin(username, password)
+    End Function
+
+    Public Function SqlStatus() As String
+        Return _form.GetSqlStatus()
+    End Function
+
+    Public Function SqlTarget() As String
+        Return _form.GetSqlTarget()
     End Function
 
     Public Sub Logout()

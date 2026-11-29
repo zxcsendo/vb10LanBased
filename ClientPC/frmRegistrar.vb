@@ -85,12 +85,28 @@ Public Class frmRegistrar
         Dim p As String = If(password Is Nothing, "", password)
 
         If String.Equals(u, "registrar", StringComparison.OrdinalIgnoreCase) AndAlso p = "admin" Then
+            Dim probe As String = Connection.ProbeDatabase()
+            If probe.StartsWith("ERR|") Then
+                Dim parts As String() = probe.Split("|"c)
+                Dim msg As String = If(parts.Length > 1, parts(1), "SQL connection failed")
+                Dim target As String = If(parts.Length > 2, parts(2), Connection.GetDisplayTarget())
+                Return "Cannot reach SQL (" & target & "): " & msg &
+                       " — Fix lan_ip.txt / ping / port 1433. Do NOT use local empty DB."
+            End If
             loggedIn = True
             ShowDashboard()
             Return "OK"
         End If
 
         Return "Invalid username or password."
+    End Function
+
+    Public Function GetSqlStatus() As String
+        Return Connection.ProbeDatabase()
+    End Function
+
+    Public Function GetSqlTarget() As String
+        Return Connection.GetDisplayTarget()
     End Function
 
     Public Sub DoLogout()
