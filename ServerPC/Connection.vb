@@ -3,18 +3,18 @@ Imports System.IO
 
 Module Connection
     ' ============================================================
-    ' FILL-UP PC settings
-    ' After git pull on the other device:
-    '   1) Edit ServerPC\bin\Debug\lan_ip.txt  (ADMIN Ethernet IP only)
-    '   2) Or edit ServerPC\lan_ip.txt then rebuild
-    '   3) Plug LAN cable, ping that IP, run ServerPC.exe
+    ' FILL-UP form (run on the OTHER device)
+    ' Edit ServerPC\bin\Debug\lan_ip.txt = Wi-Fi IP of REGISTRAR/SQL PC
+    ' Example wireless: 192.168.100.171
+    ' Uses host,1433 (TCP) — reliable over Wi-Fi.
     ' ============================================================
 
     Public Const DATABASE_NAME As String = "StudentInformationSystem"
     Public Const USE_SQL_AUTH As Boolean = True
     Public Const SQL_USER As String = "sis_user"
     Public Const SQL_PASS As String = "Sis@12345"
-    Public Const DEFAULT_ADMIN_IP As String = "192.168.1.2"
+    Public Const DEFAULT_ADMIN_IP As String = "192.168.100.171"
+    Public Const SQL_TCP_PORT As String = "1433"
 
     Public Function GetAdminIp() As String
         Try
@@ -33,7 +33,9 @@ Module Connection
                     Dim first As String = parts(0).Trim()
                     If first.StartsWith("#") Then Continue For
                     If first.Length > 0 Then
-                        ' accept "192.168.1.2" or "192.168.1.2\SQLEXPRESS"
+                        If first.Contains(",") Then
+                            Return first.Split(","c)(0).Trim()
+                        End If
                         If first.Contains("\") Then
                             Return first.Split("\"c)(0).Trim()
                         End If
@@ -46,17 +48,28 @@ Module Connection
         Return DEFAULT_ADMIN_IP
     End Function
 
-    Public Function GetServerName() As String
+    Public Function IsLocalHost(host As String) As Boolean
+        If String.IsNullOrEmpty(host) Then Return True
+        Return host = "." OrElse
+               host.Equals("localhost", StringComparison.OrdinalIgnoreCase) OrElse
+               host = "127.0.0.1" OrElse
+               host = "(local)"
+    End Function
+
+    Public Function GetDataSource() As String
         Dim host As String = GetAdminIp()
-        ' Local shorthand when fill-up runs on the same PC as SQL
-        If host = "." OrElse host.Equals("localhost", StringComparison.OrdinalIgnoreCase) OrElse host = "127.0.0.1" Then
+        If IsLocalHost(host) Then
             Return ".\SQLEXPRESS"
         End If
-        Return host & "\SQLEXPRESS"
+        Return host & "," & SQL_TCP_PORT
+    End Function
+
+    Public Function GetServerName() As String
+        Return GetDataSource()
     End Function
 
     Public Function GetConnectionString() As String
-        Dim server As String = GetServerName()
+        Dim server As String = GetDataSource()
         If USE_SQL_AUTH Then
             Return "Data Source=" & server &
                    ";Initial Catalog=" & DATABASE_NAME &
