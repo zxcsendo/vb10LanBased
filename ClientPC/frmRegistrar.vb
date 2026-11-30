@@ -1,5 +1,6 @@
 Imports System.Data.SqlClient
 Imports System.Drawing
+Imports System.IO
 Imports System.Text
 Imports System.Windows.Forms
 
@@ -23,11 +24,9 @@ Public Class frmRegistrar
         Me.FormBorderStyle = FormBorderStyle.FixedSingle
         Me.MaximizeBox = False
         Me.MinimizeBox = True
-        Me.StartPosition = FormStartPosition.Manual
-        Me.ClientSize = New Size(1100, 700)
-        Me.MaximumSize = Me.Size
-        Me.MinimumSize = Me.Size
-        Me.BackColor = Color.White
+        Me.StartPosition = FormStartPosition.CenterScreen
+        Me.BackColor = Color.FromArgb(128, 0, 32)
+        ApplyLoginWindowSize()
 
         web = New WebBrowser()
         web.Dock = DockStyle.Fill
@@ -50,24 +49,59 @@ Public Class frmRegistrar
         AddHandler web.DocumentCompleted, AddressOf OnDocReady
     End Sub
 
+    ' TEMP preview: skip login so registrar desk opens immediately. Set False to restore login.
+    Private Const SKIP_LOGIN_PREVIEW As Boolean = False
+
     Private Sub OnFormLoad(sender As Object, e As EventArgs)
         WebUi.EnableModernBrowser("ClientPC.exe")
-        ShowLoginPage()
+        If SKIP_LOGIN_PREVIEW Then
+            loggedIn = True
+            ShowDashboard()
+        Else
+            ShowLoginPage()
+        End If
+    End Sub
+
+    Private Sub ApplyLoginWindowSize()
+        Dim sz As New Size(520, 640)
+        Me.MaximumSize = New Size(0, 0)
+        Me.MinimumSize = New Size(0, 0)
+        Me.ClientSize = sz
+        Me.MaximumSize = Me.Size
+        Me.MinimumSize = Me.Size
+        Me.CenterToScreen()
+    End Sub
+
+    Private Sub ApplyDashboardWindowSize()
+        Dim sz As New Size(1280, 780)
+        Me.MaximumSize = New Size(0, 0)
+        Me.MinimumSize = New Size(0, 0)
+        Me.ClientSize = sz
+        Me.MaximumSize = Me.Size
+        Me.MinimumSize = Me.Size
+        Me.CenterToScreen()
     End Sub
 
     Private Sub ShowLoginPage()
         loggedIn = False
         ready = False
         pollTimer.Stop()
+        ApplyLoginWindowSize()
         web.ObjectForScripting = New RegistrarPageHost(Me)
-        web.DocumentText = WebUi.RegistrarLoginHtml()
+        ' Write to disk so local Geist TTF / logo paths resolve (DocumentText cannot)
+        Dim htmlPath As String = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "login.html")
+        File.WriteAllText(htmlPath, WebUi.RegistrarLoginHtml(), Encoding.UTF8)
+        web.Navigate(htmlPath)
     End Sub
 
     Private Sub ShowDashboard()
         loadingShell = True
         ready = False
+        ApplyDashboardWindowSize()
         web.ObjectForScripting = New RegistrarPageHost(Me)
-        web.DocumentText = WebUi.RegistrarShellHtml()
+        Dim htmlPath As String = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dashboard.html")
+        File.WriteAllText(htmlPath, WebUi.RegistrarShellHtml(), Encoding.UTF8)
+        web.Navigate(htmlPath)
     End Sub
 
     Private Sub OnDocReady(sender As Object, e As WebBrowserDocumentCompletedEventArgs)
@@ -173,6 +207,8 @@ Public Class frmRegistrar
 
         SetHtml("grid", tableHtml)
         SetHtml("chartArea", BuildChartHtml())
+        SetHtml("activity", BuildActivityHtml())
+        SetHtml("courseBreak", BuildCourseBreakdownHtml())
         UpdateChartTitle()
         SetText("statTotal", total.ToString())
         SetText("statVisible", visible.ToString())
@@ -271,11 +307,11 @@ Public Class frmRegistrar
                 Dim barH As Double = (val / CDbl(maxVal)) * plotH
                 Dim x As Double = padL + gap + (i * (barW + gap))
                 Dim y As Double = padT + plotH - barH
-                sb.Append("<rect x='").Append(Math.Round(x, 1)).Append("' y='").Append(Math.Round(y, 1)).Append("' width='").Append(Math.Round(barW, 1)).Append("' height='").Append(Math.Round(Math.Max(barH, 0), 1)).Append("' rx='4' fill='#800020' opacity='0.9'/>")
+                sb.Append("<rect x='").Append(Math.Round(x, 1)).Append("' y='").Append(Math.Round(y, 1)).Append("' width='").Append(Math.Round(barW, 1)).Append("' height='").Append(Math.Round(Math.Max(barH, 0), 1)).Append("' rx='6' fill='#800020' opacity='0.92'/>")
                 If val > 0 Then
                     sb.Append("<text x='").Append(Math.Round(x + barW / 2, 1)).Append("' y='").Append(Math.Round(y - 4, 1)).Append("' text-anchor='middle' font-size='10' fill='#800020' font-weight='bold'>").Append(val.ToString()).Append("</text>")
                 End If
-                sb.Append("<text x='").Append(Math.Round(x + barW / 2, 1)).Append("' y='").Append(h - 10).Append("' text-anchor='middle' font-size='9' fill='#8a7a80'>").Append(WebUi.Esc(display(i))).Append("</text>")
+                sb.Append("<text x='").Append(Math.Round(x + barW / 2, 1)).Append("' y='").Append(h - 10).Append("' text-anchor='middle' font-size='9' fill='#9CA3AF'>").Append(WebUi.Esc(display(i))).Append("</text>")
             Next
 
             sb.Append("</svg>")
@@ -337,7 +373,7 @@ Public Class frmRegistrar
                     Using rdr As SqlDataReader = cmd.ExecuteReader()
                         Dim sb As New StringBuilder()
                         sb.Append("<table class='data'><thead><tr>")
-                        sb.Append("<th>ID Number</th><th>Full Name</th><th>Course</th><th>Year</th><th>Section</th><th>Status</th><th>Actions</th>")
+                        sb.Append("<th>Name</th><th>Status</th><th>ID Number</th><th>Course</th><th>Year</th><th>Actions</th>")
                         sb.Append("</tr></thead><tbody>")
 
                         Dim any As Boolean = False
@@ -345,20 +381,28 @@ Public Class frmRegistrar
                             any = True
                             visible += 1
                             Dim id As String = Convert.ToString(rdr("StudentID"))
-                            Dim fullName As String = (Convert.ToString(rdr("FirstName")) & " " & Convert.ToString(rdr("LastName"))).Trim()
+                            Dim firstName As String = Convert.ToString(rdr("FirstName"))
+                            Dim lastName As String = Convert.ToString(rdr("LastName"))
+                            Dim fullName As String = (firstName & " " & lastName).Trim()
+                            Dim initials As String = ""
+                            If firstName.Length > 0 Then initials &= Char.ToUpperInvariant(firstName(0))
+                            If lastName.Length > 0 Then initials &= Char.ToUpperInvariant(lastName(0))
+                            If initials = "" Then initials = "?"
+                            Dim course As String = Convert.ToString(rdr("Course"))
+                            Dim studNo As String = Convert.ToString(rdr("StudentNumber"))
                             sb.Append("<tr>")
-                            sb.Append("<td>").Append(WebUi.Esc(Convert.ToString(rdr("StudentNumber")))).Append("</td>")
-                            sb.Append("<td>").Append(WebUi.Esc(fullName)).Append("</td>")
-                            sb.Append("<td>").Append(WebUi.Esc(Convert.ToString(rdr("Course")))).Append("</td>")
+                            sb.Append("<td><div class='who'><div class='av'><i>").Append(WebUi.Esc(initials)).Append("</i></div><div class='nm'><b>")
+                            sb.Append(WebUi.Esc(fullName)).Append("</b><span>").Append(WebUi.Esc(studNo)).Append("</span></div></div></td>")
+                            sb.Append("<td><span class='badge'>Active</span></td>")
+                            sb.Append("<td>").Append(WebUi.Esc(studNo)).Append("</td>")
+                            sb.Append("<td><span class='pill'>").Append(WebUi.Esc(course)).Append("</span></td>")
                             sb.Append("<td>").Append(WebUi.Esc(Convert.ToString(rdr("YearLevel")))).Append("</td>")
-                            sb.Append("<td>").Append(WebUi.Esc(Convert.ToString(rdr("Section")))).Append("</td>")
-                            sb.Append("<td><span class='badge'>Enrolled</span></td>")
-                            sb.Append("<td><button class='btn btn-view' onclick='viewStudent(").Append(id).Append(")'>View all</button></td>")
+                            sb.Append("<td><button class='btn btn-view' onclick='viewStudent(").Append(id).Append(")'>View</button></td>")
                             sb.Append("</tr>")
                         End While
 
                         If Not any Then
-                            sb.Append("<tr><td colspan='7'><div class='empty'>No matching student records.</div></td></tr>")
+                            sb.Append("<tr><td colspan='6'><div class='empty'>No matching student records.</div></td></tr>")
                         End If
 
                         sb.Append("</tbody></table>")
@@ -368,6 +412,91 @@ Public Class frmRegistrar
             End Using
         Catch ex As Exception
             Return "<div class='empty'>Could not load students.<br/>" & WebUi.Esc(ex.Message) & "</div>"
+        End Try
+    End Function
+
+    Private Function BuildActivityHtml() As String
+        Try
+            Using con As SqlConnection = Connection.OpenConnection()
+                Using cmd As New SqlCommand(
+                    "SELECT TOP 5 FirstName, LastName, Course, DateRegistered FROM Students ORDER BY DateRegistered DESC, StudentID DESC", con)
+                    Using rdr As SqlDataReader = cmd.ExecuteReader()
+                        Dim sb As New StringBuilder()
+                        Dim any As Boolean = False
+                        While rdr.Read()
+                            any = True
+                            Dim firstName As String = Convert.ToString(rdr("FirstName"))
+                            Dim lastName As String = Convert.ToString(rdr("LastName"))
+                            Dim fullName As String = (firstName & " " & lastName).Trim()
+                            Dim initials As String = ""
+                            If firstName.Length > 0 Then initials &= Char.ToUpperInvariant(firstName(0))
+                            If lastName.Length > 0 Then initials &= Char.ToUpperInvariant(lastName(0))
+                            If initials = "" Then initials = "?"
+                            Dim whenTxt As String = ""
+                            If Not IsDBNull(rdr("DateRegistered")) Then
+                                whenTxt = Convert.ToDateTime(rdr("DateRegistered")).ToString("MMM d, yyyy")
+                            End If
+                            sb.Append("<div class='row'><div class='av'><i>").Append(WebUi.Esc(initials)).Append("</i></div><div class='tx'>")
+                            sb.Append("Registered <b>").Append(WebUi.Esc(fullName)).Append("</b> · ").Append(WebUi.Esc(Convert.ToString(rdr("Course"))))
+                            sb.Append("<span class='when'>").Append(WebUi.Esc(whenTxt)).Append("</span></div></div>")
+                        End While
+                        If Not any Then Return "<div class='empty'>No recent registrations.</div>"
+                        Return sb.ToString()
+                    End Using
+                End Using
+            End Using
+        Catch ex As Exception
+            Return "<div class='empty'>" & WebUi.Esc(ex.Message) & "</div>"
+        End Try
+    End Function
+
+    Private Function BuildCourseBreakdownHtml() As String
+        Try
+            Using con As SqlConnection = Connection.OpenConnection()
+                Dim rows As New List(Of KeyValuePair(Of String, Integer))
+                Dim total As Integer = 0
+                Using cmd As New SqlCommand(
+                    "SELECT Course, COUNT(*) AS C FROM Students GROUP BY Course ORDER BY COUNT(*) DESC", con)
+                    Using rdr As SqlDataReader = cmd.ExecuteReader()
+                        While rdr.Read()
+                            Dim c As Integer = Convert.ToInt32(rdr("C"))
+                            total += c
+                            rows.Add(New KeyValuePair(Of String, Integer)(Convert.ToString(rdr("Course")), c))
+                        End While
+                    End Using
+                End Using
+
+                If rows.Count = 0 OrElse total = 0 Then
+                    Return "<div class='empty'>No course data yet.</div>"
+                End If
+
+                Dim colors As String() = {"#FFB6E1", "#FFD66B", "#CCE1FF", "#C4B5FD", "#A7F3D0", "#FBCFE8"}
+                Dim sb As New StringBuilder()
+                ' Simple stacked donut via concentric arcs is hard in IE; use legend + bar strip
+                sb.Append("<div style='height:10px;border-radius:999px;overflow:hidden;background:#F3F4F6;'>")
+                Dim i As Integer = 0
+                For Each pair As KeyValuePair(Of String, Integer) In rows
+                    Dim pct As Double = (pair.Value / CDbl(total)) * 100.0
+                    Dim col As String = colors(i Mod colors.Length)
+                    sb.Append("<div style='display:inline-block;height:10px;width:").Append(Math.Max(2, Math.Round(pct, 1)).ToString()).Append("%;background:")
+                    sb.Append(col).Append(";'></div>")
+                    i += 1
+                Next
+                sb.Append("</div><div class='break-leg'>")
+                i = 0
+                For Each pair As KeyValuePair(Of String, Integer) In rows
+                    Dim col As String = colors(i Mod colors.Length)
+                    sb.Append("<div class='row'><div class='sw'><i style='background:").Append(col).Append(";'></i></div>")
+                    sb.Append("<div class='lb'>").Append(WebUi.Esc(pair.Key)).Append("</div>")
+                    sb.Append("<div class='ct'>").Append(pair.Value.ToString()).Append("</div></div>")
+                    i += 1
+                    If i >= 6 Then Exit For
+                Next
+                sb.Append("</div>")
+                Return sb.ToString()
+            End Using
+        Catch ex As Exception
+            Return "<div class='empty'>" & WebUi.Esc(ex.Message) & "</div>"
         End Try
     End Function
 
@@ -419,12 +548,7 @@ Public Class frmRegistrar
 
     Private Sub InitializeComponent()
         Me.SuspendLayout()
-        '
-        'frmRegistrar
-        '
-        Me.ClientSize = New System.Drawing.Size(366, 329)
         Me.Name = "frmRegistrar"
         Me.ResumeLayout(False)
-
     End Sub
 End Class

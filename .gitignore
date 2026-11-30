@@ -1,0 +1,9 @@
+# Registration fill-up (ServerPC) - run on the other LAN device only
+ServerPC/
+
+# VB / VS local junk
+*.suo
+*.user
+bin/
+obj/
+.vs/
